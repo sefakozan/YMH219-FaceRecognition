@@ -31,6 +31,19 @@ public partial class MainForm : Form
             _ready = true;
             SetStatus($"Hazır. Veri kümesi: {_vision.DatasetPath}", StatusKind.Info);
         }
+        catch (Exception ex) when (ex is TypeInitializationException or DllNotFoundException or BadImageFormatException)
+        {
+            // Model dosyası değil, OpenCV'nin yerel (native) kütüphanesi yüklenemedi.
+            _ready = false;
+            DisableAll();
+            SetStatus("OpenCV kütüphanesi yüklenemedi.", StatusKind.Error);
+            MessageBox.Show(this,
+                "OpenCV yerel kütüphanesi (OpenCvSharpExtern.dll) yüklenemedi.\n\n" +
+                $"Ayrıntı: {(ex.InnerException ?? ex).Message}\n\n" +
+                "Projenin x64 platformu için derlendiğinden ve sistemde " +
+                "\"Microsoft Visual C++ Redistributable (x64)\" paketinin kurulu olduğundan emin olun.",
+                "OpenCV Hatası", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
         catch (Exception ex)
         {
             _ready = false;
