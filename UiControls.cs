@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Runtime.InteropServices;
 using System.Drawing.Text;
 using System.Windows.Forms;
 
@@ -281,9 +282,20 @@ public class DarkListView : ListView
             TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
     }
 
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    private static extern int SetWindowTheme(IntPtr hWnd, string? appName, string? idList);
+
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        // Windows 10/11'in koyu tema kaydırma çubukları (desteklenmiyorsa sessizce yok sayılır)
+        try
+        {
+            SetWindowTheme(Handle, "DarkMode_Explorer", null);
+        }
+        catch (DllNotFoundException)
+        {
+        }
         FillLastColumn();
     }
 

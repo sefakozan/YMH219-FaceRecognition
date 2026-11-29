@@ -26,7 +26,7 @@ public sealed class FaceVisionService : IDisposable
     public string DatasetPath => _dataset.RootPath;
 
     /// <summary>Bir yüzün tanınmış sayılması için gereken en düşük benzerlik yüzdesi.</summary>
-    public double MinSimilarity { get; set; } = 50;
+    public double MinSimilarity { get; set; } = 65;
 
     /// <summary>Açıksa tanınmayan yüzler gizlilik için bulanıklaştırılır.</summary>
     public bool BlurUnknown { get; set; }

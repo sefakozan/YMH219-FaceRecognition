@@ -290,7 +290,7 @@ partial class MainForm
         this.lblThreshold.ForeColor = Theme.Text;
         this.lblThreshold.Location = new System.Drawing.Point(272, 552);
         this.lblThreshold.Name = "lblThreshold";
-        this.lblThreshold.Text = "Tanıma eşiği: %50";
+        this.lblThreshold.Text = "Tanıma eşiği: %65";
         //
         // trackThreshold
         //
@@ -305,7 +305,7 @@ partial class MainForm
         this.trackThreshold.SmallChange = 5;
         this.trackThreshold.TabIndex = 13;
         this.trackThreshold.TickFrequency = 10;
-        this.trackThreshold.Value = 50;
+        this.trackThreshold.Value = 65;
         this.trackThreshold.Scroll += new System.EventHandler(this.trackThreshold_Scroll);
         //
         // lblThresholdHint
