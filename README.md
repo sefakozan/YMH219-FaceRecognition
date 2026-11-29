@@ -1,17 +1,19 @@
-# YMH219 · OpenCV ile Yüz Algılama ve Tanıma
+# FaceVision — OpenCV ile Yüz Algılama ve Tanıma
+
+**YMH219 Nesne Tabanlı Programlama  ·  5. Ödev  ·  C# / .NET 8  ·  Windows Forms**
 
 Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (5. Ödev) kapsamında
 geliştirilmiş, **OpenCvSharp** tabanlı bir Windows Forms uygulamasıdır. Kameradan
 veya dosyadan alınan görüntüde yüzler algılanır, işaretlenir ve yerel bir örnek küme
 üzerinde eğitilen LBPH modeliyle tanınarak benzerlik yüzdesiyle birlikte gösterilir.
 
-## ⚠️ Kapsam ve Güvenlik Sınırı
+## Kapsam ve Güvenlik Sınırı
 
 Bu çalışma yalnızca **ders kapsamında, yerel ve gönüllü örneklerle** yapılır.
 Kamuya açık alanlarda izinsiz kimlik takibi, gizli görüntü toplama veya kişileri
 uzaktan izleme amacıyla kullanılmamalıdır.
 
-## Kullanılan Teknoloji / NuGet Paketleri
+## Kullanılan Teknolojiler ve NuGet Paketleri
 
 - C# / .NET 8 (`net8.0-windows`)
 - Windows Forms
@@ -21,7 +23,7 @@ uzaktan izleme amacıyla kullanılmamalıdır.
   - `BitmapConverter` ile `Mat` → `Bitmap` dönüşümü
 - Model dosyası: `models/haarcascade_frontalface_default.xml` (proje ile birlikte gelir)
 
-## Kurulum ve Çalıştırma Adımları
+## Kurulum ve Çalıştırma
 
 1. `YMH219-FaceRecognition.csproj` dosyasını Visual Studio 2022 ile açın (.NET 8 SDK gerekir).
 2. İlk derlemede OpenCvSharp paketleri NuGet'ten geri yüklenir. `models/` klasöründeki
@@ -32,7 +34,7 @@ uzaktan izleme amacıyla kullanılmamalıdır.
 dotnet run --project YMH219-FaceRecognition.csproj
 ```
 
-## Nasıl Kullanılır?
+## Kullanım
 
 1. Sol menüden **Fotoğraf Aç** ile bir resim seçin veya **Kamerayı Başlat** ile canlı görüntüyü açın.
 2. Algılanan yüzler köşe çerçeveleriyle işaretlenir.
@@ -46,7 +48,7 @@ dotnet run --project YMH219-FaceRecognition.csproj
 > Alternatif olarak `dataset/<KişiAdı>/` klasörlerine yüz görüntülerini elle
 > kopyalayıp doğrudan "Modeli Eğit" diyebilirsiniz. Ayrıntı için `dataset/README.txt`.
 
-## Uygulamanın Temel Özellikleri
+## Temel Özellikler
 
 - Kamera görüntüsü veya seçilen resim uygulamada gösterilir.
 - Algılanan her yüz işaretlenir; aynı karede birden fazla yüz desteklenir.
@@ -55,7 +57,7 @@ dotnet run --project YMH219-FaceRecognition.csproj
 - Kamera başlatma/durdurma ve dosyadan görüntü seçme işlevleri bulunur.
 - Kamera veya model dosyası bulunamadığında hata kullanıcıya bildirilir.
 
-### İsteğe Bağlı Geliştirmeler (eklendi)
+### İsteğe Bağlı Geliştirmeler
 
 - **Örnek ekleme ekranı:** her örneğin yatay aynalanmış kopyası da kaydedilir (veri çoğaltma),
   böylece az fotoğrafla daha iyi tanıma sağlanır.
@@ -67,7 +69,7 @@ dotnet run --project YMH219-FaceRecognition.csproj
 - **Algılanan yüzleri ayrı klasöre kaydetme:** son karedeki tüm yüzler kırpılıp `detected_faces/` klasörüne yazılır.
 - Koyu temalı arayüz: yuvarlatılmış, simgeli butonlar ve dairesel benzerlik göstergesi.
 
-### Benzerlik yüzdesi nasıl hesaplanır?
+### Benzerlik Yüzdesinin Hesaplanması
 
 LBPH tanıyıcısı bir **uzaklık** değeri döndürür; bu değer **küçüldükçe eşleşme daha iyidir**
 (0 = birebir aynı). Bu sayı yaş ya da yüzde değildir. Kullanıcıya anlaşılır olması için uzaklık şu
@@ -79,7 +81,7 @@ benzerlik = 100 · e^(−uzaklık / 120)      (ör. uzaklık 30 → %78, 60 → 
 
 Ham uzaklık değeri de sağdaki sonuç kartında ayrıca gösterilir.
 
-## Sınıf / Mimari Tasarımı
+## Sınıf ve Mimari Tasarımı
 
 | Sınıf | Sorumluluk |
 |-------|------------|
@@ -109,7 +111,7 @@ Ekran görüntülerinde gerçek kişiler yerine **yapay zekâ ile üretilmiş** 
 |---|
 | ![Gizlilik modu](screenshots/gizlilik.png) |
 
-## Bilinen Sınırlamalar / Geliştirme Notları
+## Bilinen Sınırlamalar ve Geliştirme Notları
 
 - OpenCvSharp yerel çalıştırma paketi nedeniyle uygulama **yalnızca Windows (x64)** üzerinde çalışır.
 - LBPH tanıma, az sayıda örnekle sınırlı doğruluk sağlar; daha iyi sonuç için
