@@ -3,19 +3,21 @@ namespace YMH219_FaceRecognition;
 /// <summary>Bir karenin/görüntünün analiz sonucunu taşıyan basit veri nesnesi.</summary>
 public sealed class AnalysisResult
 {
-    /// <summary>Üzerine yüz kutuları ve etiketleri çizilmiş görüntü.</summary>
+    /// <summary>Analiz edilen görüntü (tanınmayan yüzler istenirse bulanıklaştırılmış).</summary>
     public System.Drawing.Bitmap Image { get; }
 
-    public int FaceCount { get; }
+    /// <summary>Algılanan yüzler, büyükten küçüğe sıralı.</summary>
+    public IReadOnlyList<FaceMatch> Matches { get; }
 
-    /// <summary>Arayüzde gösterilecek özet metin.</summary>
-    public string Summary { get; }
+    public int FaceCount => Matches.Count;
 
-    public AnalysisResult(System.Drawing.Bitmap image, int faceCount, string summary)
+    /// <summary>En büyük (kameraya en yakın) yüz; yüz yoksa <c>null</c>.</summary>
+    public FaceMatch? Primary => Matches.Count > 0 ? Matches[0] : null;
+
+    public AnalysisResult(System.Drawing.Bitmap image, IReadOnlyList<FaceMatch> matches)
     {
         Image = image;
-        FaceCount = faceCount;
-        Summary = summary;
+        Matches = matches;
     }
 }
 

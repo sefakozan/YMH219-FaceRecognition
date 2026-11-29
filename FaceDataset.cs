@@ -59,6 +59,26 @@ public sealed class FaceDataset
         return entries;
     }
 
+    /// <summary>Veri kümesindeki kişileri ve her birinin örnek sayısını ada göre sıralı döndürür.</summary>
+    public IReadOnlyList<(string Name, int SampleCount)> GetPeople()
+    {
+        return Directory.GetDirectories(RootPath)
+            .Select(dir => (Name: System.IO.Path.GetFileName(dir),
+                            SampleCount: Directory.GetFiles(dir).Count(IsImage)))
+            .OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    /// <summary>Kişinin klasörünü ve içindeki tüm örnekleri siler.</summary>
+    public void DeletePerson(string personName)
+    {
+        string path = System.IO.Path.Combine(RootPath, SanitizeName(personName));
+        if (Directory.Exists(path))
+        {
+            Directory.Delete(path, recursive: true);
+        }
+    }
+
     /// <summary>Belirtilen kişi için klasörü oluşturur ve yolunu döndürür.</summary>
     public string EnsurePersonFolder(string personName)
     {

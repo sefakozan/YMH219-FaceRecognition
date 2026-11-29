@@ -1,7 +1,5 @@
-using System.Text;
 using OpenCvSharp;
 using OpenCvSharp.Extensions;
-using Point = OpenCvSharp.Point;
 using Rect = OpenCvSharp.Rect;
 
 namespace YMH219_FaceRecognition;
@@ -10,12 +8,10 @@ namespace YMH219_FaceRecognition;
 /// Kamera, yüz algılama, tanıma ve veri kümesi işlemlerini tek bir arayüz
 /// (facade) arkasında toplar. Arayüz katmanı yalnızca bu sınıfla ve
 /// <see cref="AnalysisResult"/> gibi sade nesnelerle çalışır; böylece OpenCvSharp
-/// tipleri (Mat, Rect, Point) forma sızmaz.
+/// tipleri (Mat, Rect) forma sızmaz.
 /// </summary>
 public sealed class FaceVisionService : IDisposable
 {
-    private const double ConfidenceThreshold = 80.0; // LBPH: düşük = daha iyi
-
     private readonly CameraService _camera = new();
     private readonly FaceDetector _detector;
     private readonly FaceRecognizerService _recognizer = new();
@@ -28,6 +24,23 @@ public sealed class FaceVisionService : IDisposable
     public bool IsCameraOpen => _camera.IsOpen;
     public bool IsTrained => _recognizer.IsTrained;
     public string DatasetPath => _dataset.RootPath;
+
+    /// <summary>Bir yüzün tanınmış sayılması için gereken en düşük benzerlik yüzdesi.</summary>
+    public double MinSimilarity { get; set; } = 50;
+
+    /// <summary>Açıksa tanınmayan yüzler gizlilik için bulanıklaştırılır.</summary>
+    public bool BlurUnknown { get; set; }
+
+    /// <summary>Veri kümesindeki kişiler ve örnek sayıları.</summary>
+    public IReadOnlyList<(string Name, int SampleCount)> GetPeople() => _dataset.GetPeople();
+
+    public void DeletePerson(string name) => _dataset.DeletePerson(name);
+
+    /// <summary>
+    /// LBPH uzaklığını 0–100 arası benzerlik yüzdesine çevirir.
+    /// Uzaklık 0 iken %100; uzaklık arttıkça üstel olarak azalır (ör. 40 → ~%72, 80 → ~%51).
+    /// </summary>
+    public static double ToSimilarity(double distance) => Math.Clamp(100.0 * Math.Exp(-distance / 120.0), 0, 100);
 
     /// <exception cref="FileNotFoundException">Model dosyası yoksa.</exception>
     public FaceVisionService(string cascadePath, string datasetRoot)
@@ -58,26 +71,6 @@ public sealed class FaceVisionService : IDisposable
         return Analyze(frame);
     }
 
-    /// <summary>
-    /// OpenCV'nin yerleşik (Hershey) yazı tipi Türkçe karakterleri çizemez ("?" görünür);
-    /// görüntü üzerine yazılan metinde bu karakterler Latin karşılıklarına çevrilir.
-    /// </summary>
-    private static string ToAscii(string text)
-    {
-        const string from = "çğıöşüÇĞİÖŞÜ";
-        const string to = "cgiosuCGIOSU";
-        var chars = text.ToCharArray();
-        for (int i = 0; i < chars.Length; i++)
-        {
-            int index = from.IndexOf(chars[i]);
-            if (index >= 0)
-            {
-                chars[i] = to[index];
-            }
-        }
-        return new string(chars);
-    }
-
     private AnalysisResult Analyze(Mat bgr)
     {
         using var gray = new Mat();
@@ -85,32 +78,29 @@ public sealed class FaceVisionService : IDisposable
         Cv2.EqualizeHist(gray, gray);
 
         Rect[] faces = _detector.Detect(gray);
-
-        var summary = new StringBuilder();
-        summary.AppendLine($"Algılanan yüz sayısı: {faces.Length}");
-        summary.AppendLine(IsTrained ? "Model: eğitildi" : "Model: eğitilmedi");
-        summary.AppendLine(new string('-', 28));
+        var matches = new List<FaceMatch>(faces.Length);
 
         foreach (Rect r in faces)
         {
-            Cv2.Rectangle(bgr, r, new Scalar(0, 255, 0), 2);
-
-            string caption = "Yüz";
-            if (IsTrained)
+            var bounds = new System.Drawing.Rectangle(r.X, r.Y, r.Width, r.Height);
+            if (!IsTrained)
             {
-                using Mat face = PrepareFace(gray, r);
-                (int label, double confidence) = _recognizer.Predict(face);
-                string name = confidence <= ConfidenceThreshold ? _dataset.GetName(label) : "Bilinmiyor";
-                caption = $"{name} ({confidence:F0})";
-                summary.AppendLine($"{name}  ·  güven: {confidence:F1}");
+                matches.Add(FaceMatch.DetectedOnly(bounds));
+                continue;
             }
 
-            // Yazı boyutu görüntü genişliğine göre ölçeklenir; büyük fotoğraflarda da okunur kalır.
-            double scale = Math.Max(0.6, bgr.Width / 900.0);
-            int thickness = Math.Max(2, (int)Math.Round(scale * 2));
-            int textY = Math.Max(r.Y - 10, (int)(24 * scale));
-            Cv2.PutText(bgr, ToAscii(caption), new Point(r.X, textY),
-                HersheyFonts.HersheySimplex, scale, new Scalar(0, 255, 255), thickness);
+            using Mat face = PrepareFace(gray, r);
+            (int label, double distance) = _recognizer.Predict(face);
+            double similarity = ToSimilarity(distance);
+            string? name = similarity >= MinSimilarity ? _dataset.GetName(label) : null;
+            matches.Add(new FaceMatch(bounds, name, similarity, distance, Evaluated: true));
+
+            if (name == null && BlurUnknown)
+            {
+                // Gizlilik: tanınmayan yüz bölgesi güçlü Gauss bulanıklığıyla örtülür.
+                using var roi = new Mat(bgr, r);
+                Cv2.GaussianBlur(roi, roi, new OpenCvSharp.Size(0, 0), Math.Max(8, r.Width / 6.0));
+            }
         }
 
         // Örnek ekleme için son kareyi sakla.
@@ -118,14 +108,18 @@ public sealed class FaceVisionService : IDisposable
         _lastGray = gray.Clone();
         _lastFaces = faces;
 
-        System.Drawing.Bitmap bmp = BitmapConverter.ToBitmap(bgr);
-        return new AnalysisResult(bmp, faces.Length, summary.ToString().TrimEnd());
+        return new AnalysisResult(BitmapConverter.ToBitmap(bgr), matches);
     }
 
     /// <summary>
     /// En son algılanan yüzü, belirtilen kişi için veri kümesine örnek olarak kaydeder.
     /// </summary>
-    public string AddCurrentFaceToDataset(string personName)
+    /// <remarks>
+    /// Az sayıda fotoğrafla daha iyi tanıma için yüzün yatay aynalanmış kopyası da
+    /// ikinci bir örnek olarak kaydedilir (basit veri çoğaltma).
+    /// </remarks>
+    /// <returns>Kaydedilen örnek sayısı.</returns>
+    public int AddCurrentFaceToDataset(string personName)
     {
         if (string.IsNullOrWhiteSpace(personName))
         {
@@ -139,9 +133,13 @@ public sealed class FaceVisionService : IDisposable
         string folder = _dataset.EnsurePersonFolder(personName);
         // Yüzler büyükten küçüğe sıralıdır; örnek olarak en büyük (en yakın) yüz alınır.
         using Mat face = PrepareFace(_lastGray, _lastFaces[0]);
-        string file = System.IO.Path.Combine(folder, $"{DateTime.Now:yyyyMMdd_HHmmss_fff}.png");
-        Cv2.ImWrite(file, face);
-        return file;
+        using var mirrored = new Mat();
+        Cv2.Flip(face, mirrored, FlipMode.Y);
+
+        string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
+        Cv2.ImWrite(System.IO.Path.Combine(folder, $"{stamp}.png"), face);
+        Cv2.ImWrite(System.IO.Path.Combine(folder, $"{stamp}_ayna.png"), mirrored);
+        return 2;
     }
 
     /// <summary>
