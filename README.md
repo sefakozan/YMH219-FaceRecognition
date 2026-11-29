@@ -82,9 +82,9 @@ dotnet run --project YMH219-FaceRecognition.csproj
 
 ## Ekran Görüntüleri
 
-| Yüz algılama |
-|---|
-| ![Yüz algılama](screenshots/algilama.png) |
+| Yüz algılama | Yüz tanıma |
+|---|---|
+| ![Yüz algılama](screenshots/algilama.png) | ![Yüz tanıma](screenshots/tanima.png) |
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
