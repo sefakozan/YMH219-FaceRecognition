@@ -1,6 +1,6 @@
 # YMH219 · OpenCV ile Yüz Algılama ve Tanıma
 
-Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (7. Ödev) kapsamında
+Nesne Tabanlı Programlama (YMH 219) dersi ek uygulama ödevi (5. Ödev) kapsamında
 geliştirilmiş, **OpenCvSharp** tabanlı bir Windows Forms uygulamasıdır. Kameradan
 veya dosyadan alınan görüntüde yüzler algılanır, dikdörtgenle işaretlenir ve yerel
 bir örnek küme üzerinde eğitilen LBPH modeliyle temel tanıma/etiketleme yapılır.
