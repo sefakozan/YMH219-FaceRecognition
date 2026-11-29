@@ -58,6 +58,26 @@ public sealed class FaceVisionService : IDisposable
         return Analyze(frame);
     }
 
+    /// <summary>
+    /// OpenCV'nin yerleşik (Hershey) yazı tipi Türkçe karakterleri çizemez ("?" görünür);
+    /// görüntü üzerine yazılan metinde bu karakterler Latin karşılıklarına çevrilir.
+    /// </summary>
+    private static string ToAscii(string text)
+    {
+        const string from = "çğıöşüÇĞİÖŞÜ";
+        const string to = "cgiosuCGIOSU";
+        var chars = text.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            int index = from.IndexOf(chars[i]);
+            if (index >= 0)
+            {
+                chars[i] = to[index];
+            }
+        }
+        return new string(chars);
+    }
+
     private AnalysisResult Analyze(Mat bgr)
     {
         using var gray = new Mat();
@@ -85,9 +105,12 @@ public sealed class FaceVisionService : IDisposable
                 summary.AppendLine($"{name}  ·  güven: {confidence:F1}");
             }
 
-            int textY = Math.Max(r.Y - 8, 14);
-            Cv2.PutText(bgr, caption, new Point(r.X, textY),
-                HersheyFonts.HersheySimplex, 0.6, new Scalar(0, 255, 255), 2);
+            // Yazı boyutu görüntü genişliğine göre ölçeklenir; büyük fotoğraflarda da okunur kalır.
+            double scale = Math.Max(0.6, bgr.Width / 900.0);
+            int thickness = Math.Max(2, (int)Math.Round(scale * 2));
+            int textY = Math.Max(r.Y - 10, (int)(24 * scale));
+            Cv2.PutText(bgr, ToAscii(caption), new Point(r.X, textY),
+                HersheyFonts.HersheySimplex, scale, new Scalar(0, 255, 255), thickness);
         }
 
         // Örnek ekleme için son kareyi sakla.
