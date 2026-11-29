@@ -12,6 +12,7 @@ partial class MainForm
     private System.Windows.Forms.TextBox txtPerson;
     private System.Windows.Forms.Button btnAddSample;
     private System.Windows.Forms.Button btnTrain;
+    private System.Windows.Forms.Button btnSaveFaces;
     private System.Windows.Forms.Label lblResult;
     private System.Windows.Forms.Label lblStatus;
     private System.Windows.Forms.Timer camTimer;
@@ -36,6 +37,7 @@ partial class MainForm
         this.txtPerson = new System.Windows.Forms.TextBox();
         this.btnAddSample = new System.Windows.Forms.Button();
         this.btnTrain = new System.Windows.Forms.Button();
+        this.btnSaveFaces = new System.Windows.Forms.Button();
         this.lblResult = new System.Windows.Forms.Label();
         this.lblStatus = new System.Windows.Forms.Label();
         this.camTimer = new System.Windows.Forms.Timer(this.components);
@@ -119,15 +121,25 @@ partial class MainForm
         this.btnTrain.UseVisualStyleBackColor = true;
         this.btnTrain.Click += new System.EventHandler(this.btnTrain_Click);
         //
+        // btnSaveFaces
+        //
+        this.btnSaveFaces.Location = new System.Drawing.Point(584, 262);
+        this.btnSaveFaces.Name = "btnSaveFaces";
+        this.btnSaveFaces.Size = new System.Drawing.Size(210, 32);
+        this.btnSaveFaces.TabIndex = 8;
+        this.btnSaveFaces.Text = "Algılanan Yüzleri Kaydet";
+        this.btnSaveFaces.UseVisualStyleBackColor = true;
+        this.btnSaveFaces.Click += new System.EventHandler(this.btnSaveFaces_Click);
+        //
         // lblResult
         //
         this.lblResult.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         this.lblResult.Font = new System.Drawing.Font("Consolas", 9.5F);
-        this.lblResult.Location = new System.Drawing.Point(584, 268);
+        this.lblResult.Location = new System.Drawing.Point(584, 304);
         this.lblResult.Name = "lblResult";
         this.lblResult.Padding = new System.Windows.Forms.Padding(6);
-        this.lblResult.Size = new System.Drawing.Size(210, 224);
-        this.lblResult.TabIndex = 8;
+        this.lblResult.Size = new System.Drawing.Size(210, 188);
+        this.lblResult.TabIndex = 9;
         this.lblResult.Text = "Sonuç bekleniyor...";
         //
         // lblStatus
@@ -138,7 +150,7 @@ partial class MainForm
         this.lblStatus.Name = "lblStatus";
         this.lblStatus.Padding = new System.Windows.Forms.Padding(8, 0, 0, 0);
         this.lblStatus.Size = new System.Drawing.Size(782, 46);
-        this.lblStatus.TabIndex = 9;
+        this.lblStatus.TabIndex = 10;
         this.lblStatus.Text = "Hazır";
         this.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
         //
@@ -154,6 +166,7 @@ partial class MainForm
         this.ClientSize = new System.Drawing.Size(806, 558);
         this.Controls.Add(this.lblStatus);
         this.Controls.Add(this.lblResult);
+        this.Controls.Add(this.btnSaveFaces);
         this.Controls.Add(this.btnTrain);
         this.Controls.Add(this.btnAddSample);
         this.Controls.Add(this.txtPerson);

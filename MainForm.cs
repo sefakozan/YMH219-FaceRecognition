@@ -14,6 +14,7 @@ public partial class MainForm : Form
 {
     private readonly FaceVisionService? _vision;
     private readonly bool _ready;
+    private readonly string _detectedFacesPath;
 
     public MainForm()
     {
@@ -22,6 +23,7 @@ public partial class MainForm : Form
         string baseDir = AppContext.BaseDirectory;
         string cascadePath = Path.Combine(baseDir, "models", "haarcascade_frontalface_default.xml");
         string datasetPath = Path.Combine(baseDir, "dataset");
+        _detectedFacesPath = Path.Combine(baseDir, "detected_faces");
 
         try
         {
@@ -191,6 +193,27 @@ public partial class MainForm : Form
         }
     }
 
+    // --- Algılanan yüzleri kaydetme (isteğe bağlı geliştirme) ---
+
+    private void btnSaveFaces_Click(object sender, EventArgs e)
+    {
+        if (!_ready)
+        {
+            return;
+        }
+
+        try
+        {
+            int count = _vision!.SaveDetectedFaces(_detectedFacesPath);
+            SetStatus($"{count} yüz kaydedildi: {_detectedFacesPath}", StatusKind.Info);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Uyarı",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+    }
+
     // --- Yardımcılar ---
 
     private void ShowResult(AnalysisResult result)
@@ -223,5 +246,6 @@ public partial class MainForm : Form
         btnSelectImage.Enabled = false;
         btnAddSample.Enabled = false;
         btnTrain.Enabled = false;
+        btnSaveFaces.Enabled = false;
     }
 }

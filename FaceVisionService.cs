@@ -120,6 +120,29 @@ public sealed class FaceVisionService : IDisposable
         return file;
     }
 
+    /// <summary>
+    /// Son analiz edilen karedeki algılanan tüm yüzleri ayrı dosyalar olarak
+    /// belirtilen klasöre kaydeder (isteğe bağlı geliştirme).
+    /// </summary>
+    /// <returns>Kaydedilen yüz sayısı.</returns>
+    public int SaveDetectedFaces(string folder)
+    {
+        if (_lastGray is null || _lastFaces.Length == 0)
+        {
+            throw new InvalidOperationException("Kaydedilecek algılanmış bir yüz bulunmuyor.");
+        }
+
+        Directory.CreateDirectory(folder);
+        string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff");
+        for (int i = 0; i < _lastFaces.Length; i++)
+        {
+            using Mat face = PrepareFace(_lastGray, _lastFaces[i]);
+            string file = System.IO.Path.Combine(folder, $"yuz_{stamp}_{i + 1}.png");
+            Cv2.ImWrite(file, face);
+        }
+        return _lastFaces.Length;
+    }
+
     /// <summary>Veri kümesindeki örneklerle modeli eğitir.</summary>
     public TrainResult TrainFromDataset()
     {
