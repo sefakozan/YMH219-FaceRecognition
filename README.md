@@ -59,6 +59,9 @@ dotnet run --project YMH219-FaceRecognition.csproj
 
 - Basit örnek ekleme ekranı ("Yüzü Örnek Olarak Ekle").
 - Aynı karede birden fazla yüz işaretlenir.
+- **Algılanan yüzleri ayrı klasöre kaydetme:** "Algılanan Yüzleri Kaydet" butonu,
+  son karedeki tüm yüzleri kırpıp `detected_faces/` klasörüne ayrı PNG dosyaları
+  olarak kaydeder.
 
 ## Sınıf / Mimari Tasarımı
 
@@ -89,6 +92,7 @@ dotnet run --project YMH219-FaceRecognition.csproj
 - LBPH tanıma, az sayıda örnekle sınırlı doğruluk sağlar; daha iyi sonuç için
   her kişi için aydınlatması farklı birden çok örnek ekleyin.
 - Veri kümesi çalıştırılabilir dosyanın yanındaki `dataset/` klasöründe tutulur.
+- Kaydedilen yüzler de çalıştırılabilir dosyanın yanındaki `detected_faces/` klasörüne yazılır.
 
 ## Öğrenci Bilgileri
 
