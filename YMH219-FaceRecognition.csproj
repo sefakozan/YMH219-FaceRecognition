@@ -8,6 +8,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>YMH219_FaceRecognition</RootNamespace>
     <AssemblyName>YMH219-FaceRecognition</AssemblyName>
+    <!-- OpenCvSharp4.runtime.win yerel kütüphanesi yalnızca x64/x86 için yayımlanır.
+         x64 hedeflenince ARM işlemcili Windows'ta da emülasyonla çalışır. -->
+    <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
