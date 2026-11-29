@@ -187,8 +187,18 @@ public sealed class FaceVisionService : IDisposable
                 {
                     continue;
                 }
-                Cv2.EqualizeHist(img, img);
 
+                // Uygulamanın kaydettiği örnekler zaten kırpılmış ve histogramı eşitlenmiş yüzlerdir;
+                // tanımadaki yüzle birebir aynı işlemden geçtikleri için olduğu gibi kullanılır.
+                if (img.Width == FaceRecognizerService.FaceSize.Width &&
+                    img.Height == FaceRecognizerService.FaceSize.Height)
+                {
+                    faces.Add(img.Clone());
+                    labels.Add(label);
+                    continue;
+                }
+
+                Cv2.EqualizeHist(img, img);
                 Rect[] detected = _detector.Detect(img);
                 Mat prepared;
                 if (detected.Length > 0)
