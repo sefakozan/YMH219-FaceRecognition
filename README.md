@@ -7,7 +7,7 @@ geliştirilmiş, **OpenCvSharp** tabanlı bir Windows Forms uygulamasıdır. Kam
 veya dosyadan alınan görüntüde yüzler algılanır, işaretlenir ve yerel bir örnek küme
 üzerinde eğitilen LBPH modeliyle tanınarak benzerlik yüzdesiyle birlikte gösterilir.
 
-## Kapsam ve Güvenlik Sınırı
+## ⚠️ Kapsam ve Güvenlik Sınırı
 
 Bu çalışma yalnızca **ders kapsamında, yerel ve gönüllü örneklerle** yapılır.
 Kamuya açık alanlarda izinsiz kimlik takibi, gizli görüntü toplama veya kişileri
