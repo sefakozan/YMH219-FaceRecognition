@@ -137,6 +137,7 @@ public sealed class FaceVisionService : IDisposable
         }
 
         string folder = _dataset.EnsurePersonFolder(personName);
+        // Yüzler büyükten küçüğe sıralıdır; örnek olarak en büyük (en yakın) yüz alınır.
         using Mat face = PrepareFace(_lastGray, _lastFaces[0]);
         string file = System.IO.Path.Combine(folder, $"{DateTime.Now:yyyyMMdd_HHmmss_fff}.png");
         Cv2.ImWrite(file, face);

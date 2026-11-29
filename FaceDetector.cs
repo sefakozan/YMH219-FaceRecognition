@@ -28,14 +28,23 @@ public sealed class FaceDetector : IDisposable
         }
     }
 
-    /// <summary>Gri tonlamalı görüntüde algılanan yüzlerin dikdörtgenlerini döndürür.</summary>
-    public Rect[] Detect(Mat grayImage) =>
-        _cascade.DetectMultiScale(
-            grayImage,
-            scaleFactor: 1.1,
-            minNeighbors: 5,
-            flags: HaarDetectionTypes.ScaleImage,
-            minSize: new Size(60, 60));
+    /// <summary>
+    /// Gri tonlamalı görüntüde algılanan yüzlerin dikdörtgenlerini, büyükten küçüğe sıralı döndürür.
+    /// En küçük yüz boyutu görüntünün kısa kenarına göre belirlenir; böylece yüksek çözünürlüklü
+    /// fotoğraflarda kıyafet desenleri gibi küçük alanlar yanlışlıkla yüz sayılmaz.
+    /// </summary>
+    public Rect[] Detect(Mat grayImage)
+    {
+        int minSide = Math.Max(60, Math.Min(grayImage.Width, grayImage.Height) / 8);
+        return _cascade.DetectMultiScale(
+                grayImage,
+                scaleFactor: 1.1,
+                minNeighbors: 6,
+                flags: HaarDetectionTypes.ScaleImage,
+                minSize: new Size(minSide, minSide))
+            .OrderByDescending(r => r.Width * r.Height)
+            .ToArray();
+    }
 
     public void Dispose() => _cascade.Dispose();
 }
